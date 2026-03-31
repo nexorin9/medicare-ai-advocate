@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>医保AI审计辩护报告 - {{ case_id }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .header .subtitle {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        /* Case Info */
+        .case-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .info-item {
+            padding: 10px 15px;
+            background: white;
+            border-radius: 6px;
+            border-left: 4px solid #1a73e8;
+        }
+
+        .info-item .label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .info-item .value {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-top: 4px;
+        }
+
+        /* Charge Card */
+        .charge-card {
+            margin: 20px;
+            padding: 20px;
+            border-radius: 8px;
+            border: 2px solid;
+        }
+
+        .charge-card.high,
+        .charge-card.高 { border-color: #dc3545; background: #fff5f5; }
+        .charge-card.medium,
+        .charge-card.中 { border-color: #ffc107; background: #fffdf0; }
+        .charge-card.low,
+        .charge-card.低 { border-color: #28a745; background: #f0fff4; }
+        .charge-card.极高 { border-color: #8b0000; background: #fff5f5; }
+
+        .charge-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .charge-type {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .severity-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .severity-badge.high, .severity-badge.高 { background: #dc3545; color: white; }
+        .severity-badge.medium, .severity-badge.中 { background: #ffc107; color: #333; }
+        .severity-badge.low, .severity-badge.低 { background: #28a745; color: white; }
+        .severity-badge.极高 { background: #8b0000; color: white; }
+
+        .charge-description {
+            color: #555;
+            margin-bottom: 10px;
+        }
+
+        .charge-score {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .score-bar {
+            flex: 1;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .score-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s;
+        }
+
+        .score-fill.high, .score-fill.高 { background: linear-gradient(90deg, #dc3545, #ff6b6b); }
+        .score-fill.medium, .score-fill.中 { background: linear-gradient(90deg, #ffc107, #ffd75e); }
+        .score-fill.low, .score-fill.低 { background: linear-gradient(90deg, #28a745, #51cf66); }
+        .score-fill.极高 { background: linear-gradient(90deg, #8b0000, #dc3545); }
+
+        .score-value {
+            font-weight: 600;
+            min-width: 50px;
+            text-align: right;
+        }
+
+        /* Section */
+        .section {
+            margin: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a73e8;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #1a73e8;
+        }
+
+        /* Evidence List */
+        .evidence-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .evidence-item {
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid;
+        }
+
+        .evidence-item.positive {
+            background: #f0fff4;
+            border-color: #28a745;
+        }
+
+        .evidence-item.negative {
+            background: #fff5f5;
+            border-color: #dc3545;
+        }
+
+        .evidence-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .evidence-type {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        .evidence-type.positive { background: #28a745; color: white; }
+        .evidence-type.negative { background: #dc3545; color: white; }
+
+        .evidence-confidence {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .evidence-text {
+            color: #333;
+            font-size: 14px;
+        }
+
+        .evidence-source {
+            font-size: 12px;
+            color: #888;
+            margin-top: 8px;
+            font-style: italic;
+        }
+
+        /* Rebuttal Section */
+        .rebuttal-item {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            border-left: 4px solid #1a73e8;
+        }
+
+        .rebuttal-type {
+            font-weight: 600;
+            color: #1a73e8;
+            margin-bottom: 8px;
+        }
+
+        .rebuttal-description {
+            font-size: 14px;
+            color: #555;
+            margin-bottom: 8px;
+        }
+
+        .rebuttal-content {
+            background: #f0f7ff;
+            padding: 12px;
+            border-radius: 4px;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .rebuttal-confidence {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .tab {
+            padding: 15px 25px;
+            cursor: pointer;
+            font-weight: 500;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .tab:hover {
+            color: #1a73e8;
+            background: #f0f7ff;
+        }
+
+        .tab.active {
+            color: #1a73e8;
+            border-bottom-color: #1a73e8;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 20px;
+            background: white;
+            border-radius: 0 0 8px 8px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .appeal-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .appeal-content {
+            font-size: 14px;
+            line-height: 1.8;
+            color: #333;
+            white-space: pre-wrap;
+        }
+
+        /* Radar Chart */
+        .radar-container {
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            margin: 20px;
+        }
+
+        .radar-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a73e8;
+            margin-bottom: 15px;
+        }
+
+        .radar-chart {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        /* Counter Arguments */
+        .counter-args {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+        }
+
+        .counter-arg {
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 14px;
+        }
+
+        .counter-arg:last-child {
+            border-bottom: none;
+        }
+
+        .counter-arg::before {
+            content: "✓ ";
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        /* Evidence References */
+        .evidence-refs {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 15px;
+        }
+
+        .evidence-ref {
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 13px;
+            color: #555;
+        }
+
+        .evidence-ref:last-child {
+            border-bottom: none;
+        }
+
+        /* Print Styles */
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .container {
+                box-shadow: none;
+            }
+
+            .tab-content {
+                display: block !important;
+            }
+
+            .tabs {
+                display: none;
+            }
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #888;
+            font-size: 12px;
+            border-top: 1px solid #e0e0e0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>医保AI审计辩护报告</h1>
+            <div class="subtitle">Medicare AI Advocate - 申诉材料生成</div>
+        </div>
+
+        <!-- Case Info -->
+        <div class="case-info">
+            <div class="info-item">
+                <div class="label">病例编号</div>
+                <div class="value">{{ case_id }}</div>
+            </div>
+            <div class="info-item">
+                <div class="label">患者编号</div>
+                <div class="value">{{ audit_flag.patient_id }}</div>
+            </div>
+            <div class="info-item">
+                <div class="label">就诊科室</div>
+                <div class="value">{{ audit_flag.department }}</div>
+            </div>
+            <div class="info-item">
+                <div class="label">DRG病组</div>
+                <div class="value">{{ audit_flag.drg_code }} - {{ audit_flag.drg_name }}</div>
+            </div>
+            <div class="info-item">
+                <div class="label">总费用</div>
+                <div class="value">¥{{ "%.2f"|format(audit_flag.total_cost) }}</div>
+            </div>
+            <div class="info-item">
+                <div class="label">AI指控时间</div>
+                <div class="value">{{ audit_flag_time }}</div>
+            </div>
+        </div>
+
+        <!-- Charge Summary -->
+        <div class="section">
+            <div class="section-title">AI审计指控摘要</div>
+            <div class="charge-card {{ severity_level }}">
+                <div class="charge-header">
+                    <span class="charge-type">{{ charge_summary.charge_type }}</span>
+                    <span class="severity-badge {{ severity_level }}">{{ severity_level }}风险 ({{ severity_score }})</span>
+                </div>
+                <div class="charge-description">
+                    {{ audit_flag.flag_description }}
+                </div>
+                <div class="charge-score">
+                    <span>AI评分:</span>
+                    <div class="score-bar">
+                        <div class="score-fill {{ severity_level }}" style="width: {{ severity_score * 100 }}%"></div>
+                    </div>
+                    <span class="score-value">{{ audit_flag.flag_score }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Evidence List -->
+        <div class="section">
+            <div class="section-title">证据列表 ({{ evidence_count }}条)</div>
+            <div class="evidence-list">
+                {% for evidence in evidence_list %}
+                <div class="evidence-item {{ evidence.evidence_type.value }}">
+                    <div class="evidence-header">
+                        <span class="evidence-type {{ evidence.evidence_type.value }}">
+                            {% if evidence.evidence_type.value == 'positive' %}正向证据（反驳指控）{% else %}反向证据（支持指控）{% endif %}
+                        </span>
+                        <span class="evidence-confidence">置信度: {{ "%.2f"|format(evidence.confidence) }}</span>
+                    </div>
+                    <div class="evidence-text">{{ evidence.evidence_text }}</div>
+                    <div class="evidence-source">{{ evidence.source_location }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Rebuttal Radar Chart -->
+        <div class="radar-container">
+            <div class="radar-title">反驳强度雷达图</div>
+            <div class="radar-chart">
+                <canvas id="radarChart" width="400" height="400"></canvas>
+            </div>
+        </div>
+
+        <!-- Rebuttal Analysis -->
+        <div class="section">
+            <div class="section-title">反驳分析</div>
+            {% for charge in rebuttal.charges %}
+            <div class="rebuttal-item">
+                <div class="rebuttal-type">{{ charge.type }}</div>
+                <div class="rebuttal-description">{{ charge.description }}</div>
+                <div class="rebuttal-content">{{ charge.rebuttal }}</div>
+                <div class="rebuttal-confidence">
+                    <span>反驳置信度:</span>
+                    <div class="score-bar" style="max-width: 200px;">
+                        <div class="score-fill {{ severity_level }}" style="width: {{ charge.confidence * 100 }}%"></div>
+                    </div>
+                    <span class="score-value">{{ "%.2f"|format(charge.confidence) }}</span>
+                </div>
+            </div>
+            {% endfor %}
+
+            {% if rebuttal.counter_arguments %}
+            <div class="counter-args">
+                <strong>反驳论点汇总:</strong>
+                {% for arg in rebuttal.counter_arguments %}
+                <div class="counter-arg">{{ arg }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% if rebuttal.evidence_references %}
+            <div class="evidence-refs">
+                <strong>证据引用:</strong>
+                {% for ref in rebuttal.evidence_references %}
+                <div class="evidence-ref">{{ ref }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Appeal Drafts Tabs -->
+        <div class="section" style="padding: 0; background: none;">
+            <div class="tabs">
+                <div class="tab active" data-tab="technical">技术版</div>
+                <div class="tab" data-tab="management">管理版</div>
+                <div class="tab" data-tab="patient">患者版</div>
+            </div>
+
+            <div id="technical" class="tab-content active">
+                <div class="appeal-title">{{ appeals.technical.title }}</div>
+                <div class="appeal-content">{{ appeals.technical.content }}</div>
+            </div>
+
+            <div id="management" class="tab-content">
+                <div class="appeal-title">{{ appeals.management.title }}</div>
+                <div class="appeal-content">{{ appeals.management.content }}</div>
+            </div>
+
+            <div id="patient" class="tab-content">
+                <div class="appeal-title">{{ appeals.patient.title }}</div>
+                <div class="appeal-content">{{ appeals.patient.content }}</div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            本报告由 Medicare AI Advocate 自动生成 | 生成时间: {{ generate_time }}
+        </div>
+    </div>
+
+    <script>
+        // Tab switching
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                this.classList.add('active');
+                document.getElementById(this.dataset.tab).classList.add('active');
+            });
+        });
+
+        // Radar Chart (SVG-based)
+        function drawRadarChart() {
+            const canvas = document.getElementById('radarChart');
+            if (!canvas) return;
+
+            const charges = {{ rebuttal_charges_json | tojson }};
+            if (!charges || charges.length === 0) return;
+
+            const centerX = 200;
+            const centerY = 200;
+            const maxRadius = 150;
+
+            // Create SVG
+            let svg = `<svg width="400" height="400" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">`;
+
+            // Draw concentric circles
+            for (let i = 1; i <= 5; i++) {
+                const r = (maxRadius / 5) * i;
+                svg += `<circle cx="${centerX}" cy="${centerY}" r="${r}" fill="none" stroke="#e0e0e0" stroke-width="1"/>`;
+                svg += `<text x="${centerX + 5}" y="${centerY - r + 12}" font-size="10" fill="#888">${i * 20}%</text>`;
+            }
+
+            // Draw axes and data
+            const angleStep = (2 * Math.PI) / charges.length;
+            const dataPoints = [];
+            const labels = [];
+
+            charges.forEach((charge, i) => {
+                const angle = -Math.PI / 2 + i * angleStep;
+                const confidence = charge.confidence || 0;
+                const r = confidence * maxRadius;
+
+                // Calculate point
+                const x = centerX + r * Math.cos(angle);
+                const y = centerY + r * Math.sin(angle);
+                dataPoints.push({ x, y });
+
+                // Draw axis line
+                const axisEndX = centerX + maxRadius * Math.cos(angle);
+                const axisEndY = centerY + maxRadius * Math.sin(angle);
+                svg += `<line x1="${centerX}" y1="${centerY}" x2="${axisEndX}" y2="${axisEndY}" stroke="#e0e0e0" stroke-width="1"/>`;
+
+                // Draw label
+                const labelX = centerX + (maxRadius + 20) * Math.cos(angle);
+                const labelY = centerY + (maxRadius + 20) * Math.sin(angle);
+                const labelText = charge.type.length > 10 ? charge.type.substring(0, 10) + '...' : charge.type;
+                svg += `<text x="${labelX}" y="${labelY}" text-anchor="middle" dominant-baseline="middle" font-size="11" fill="#333">${labelText}</text>`;
+
+                // Draw confidence point
+                svg += `<circle cx="${x}" cy="${y}" r="5" fill="#1a73e8"/>`;
+            });
+
+            // Draw polygon
+            if (dataPoints.length > 0) {
+                let polygonPoints = dataPoints.map(p => `${p.x},${p.y}`).join(' ');
+                svg += `<polygon points="${polygonPoints}" fill="rgba(26, 115, 232, 0.3)" stroke="#1a73e8" stroke-width="2"/>`;
+
+                // Draw lines from center to each point
+                dataPoints.forEach(p => {
+                    svg += `<line x1="${centerX}" y1="${centerY}" x2="${p.x}" y2="${p.y}" stroke="#1a73e8" stroke-width="1" opacity="0.5"/>`;
+                });
+            }
+
+            svg += '</svg>';
+            canvas.outerHTML = svg;
+        }
+
+        drawRadarChart();
+    </script>
+</body>
+</html>

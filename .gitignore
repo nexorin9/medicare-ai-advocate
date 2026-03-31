@@ -1,0 +1,50 @@
+# Environment
+.env
+.env.local
+.env.*.local
+venv/
+.venv/
+node_modules/
+
+# Build & Distribution
+dist/
+build/
+coverage/
+target/
+*.egg-info/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.so
+
+# Testing
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Logs & Runtime
+logs/
+*.log
+*.tmp
+*.temp
+*.cache
+
+# Round metadata (not project)
+score.json
+progress.txt
+
+# Data (keep structure, ignore outputs)
+data/*.csv
+data/*.json
+!data/audit_flags.csv
+!data/emr_texts.json
+
+# OS
+.DS_Store
+Thumbs.db
